@@ -4415,5 +4415,25 @@
       "shortBalancePrev": 26650.0,
       "shortUnit": "張"
     }
+  },
+  {
+    "date": "2026-12-07",
+    "twse": {
+      "marginBalance": 427640528000.0,
+      "marginBalancePrev": 436981938000.0,
+      "marginUnit": "元",
+      "shortBalance": 201177.0,
+      "shortBalancePrev": 211508.0,
+      "shortUnit": "張"
+    },
+    "tpex": {
+      "marginBalance": 132548000000.0,
+      "marginBalancePrev": 133633000000.0,
+      "marginUnit": "元",
+      "source": "tpex_official",
+      "shortBalance": 22480.0,
+      "shortBalancePrev": 24690.0,
+      "shortUnit": "張"
+    }
   }
 ]
