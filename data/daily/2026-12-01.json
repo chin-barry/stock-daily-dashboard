@@ -40,8 +40,35 @@
     }
   },
   "tpex": {
-    "index": null,
-    "institutional": null,
+    "index": {
+      "close": 317.46,
+      "change": 14.37,
+      "changePercent": 4.741165990299911,
+      "high": 321.41,
+      "low": 305.59
+    },
+    "institutional": {
+      "foreign": {
+        "buy": 66483035673.0,
+        "sell": 58502652968.0,
+        "net": 7980382705.0
+      },
+      "trust": {
+        "buy": 8039377843.0,
+        "sell": 4009015320.0,
+        "net": 4030362523.0
+      },
+      "dealer": {
+        "buy": 4670730496.0,
+        "sell": 4281097008.0,
+        "net": 389633488.0
+      },
+      "total": {
+        "buy": 79193144012.0,
+        "sell": 66792765296.0,
+        "net": 12400378716.0
+      }
+    },
     "margin": {
       "marginBalance": 131011999999.99998,
       "marginBalancePrev": 130124999999.99998,

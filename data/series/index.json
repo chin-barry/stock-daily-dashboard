@@ -2853,11 +2853,11 @@
     "twseChangePercent": 1.02,
     "twseHigh": 42291.2,
     "twseLow": 41118.57,
-    "tpexClose": null,
-    "tpexChange": null,
-    "tpexChangePercent": null,
-    "tpexHigh": null,
-    "tpexLow": null
+    "tpexClose": 317.46,
+    "tpexChange": 14.37,
+    "tpexChangePercent": 4.741165990299911,
+    "tpexHigh": 321.41,
+    "tpexLow": 305.59
   },
   {
     "date": "2026-12-02",
@@ -2866,11 +2866,11 @@
     "twseChangePercent": -0.69,
     "twseHigh": 42655.36,
     "twseLow": 40884.15,
-    "tpexClose": null,
-    "tpexChange": null,
-    "tpexChangePercent": null,
-    "tpexHigh": null,
-    "tpexLow": null
+    "tpexClose": 310.92,
+    "tpexChange": -6.54,
+    "tpexChangePercent": -2.06010206010206,
+    "tpexHigh": 329.05,
+    "tpexLow": 307.84
   },
   {
     "date": "2026-12-03",

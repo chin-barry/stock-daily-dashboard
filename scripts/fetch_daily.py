@@ -25,8 +25,10 @@ def build_snapshot(date_ymd):
             "margin": common.fetch_twse_margin(date_ymd),
         },
         "tpex": {
-            "index": common.fetch_tpex_index_latest(iso_date),
-            "institutional": common.fetch_tpex_institutional_latest(iso_date),
+            "index": common.fetch_tpex_index_latest(iso_date)
+            or common.fetch_tpex_index_by_date(iso_date),
+            "institutional": common.fetch_tpex_institutional_latest(iso_date)
+            or common.fetch_tpex_institutional_by_date(iso_date),
             "margin": common.fetch_tpex_margin_latest(iso_date),
         },
     }

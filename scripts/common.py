@@ -443,15 +443,58 @@ def fetch_tpex_margin_latest(target_date_iso):
     }
 
 
+# ---------- TPEx 上櫃（指定日期，latest 端點日期對不上時的備援）----------
+#
+# 上面的 *_latest 只看 OpenAPI 的「最新一筆」，排程延遲到隔天才跑、或手動補跑過去的日期，
+# 最新一筆早就不是目標日期，指數和三大法人就會整包變 None（2026-12-01、12-02 就是這樣漏的）。
+# 下面兩支走 legacy 端點、可以帶日期，2026-12-09 實測 12-03 的數字跟 OpenAPI 存下來的完全一致。
+
+
+def fetch_tpex_index_by_date(target_date_iso):
+    roc = iso_to_roc_date(target_date_iso)
+    for row in fetch_tpex_index_month(roc[:-3]):
+        if row["date"] == target_date_iso:
+            return {k: v for k, v in row.items() if k != "date"}
+    return None
+
+
+def fetch_tpex_institutional_by_date(target_date_iso):
+    """三大法人買賣金額「彙總表」（不是逐檔那支），欄位：單位名稱、買進、賣出、買賣超（元）。"""
+    r = SESSION.get(
+        "https://www.tpex.org.tw/web/stock/3insti/3insti_summary/3itrdsum_result.php",
+        params={"l": "zh-tw", "t": "D", "d": iso_to_roc_date(target_date_iso), "o": "json"},
+        headers=TPEX_HEADERS,
+        timeout=20,
+    )
+    r.raise_for_status()
+    tables = r.json().get("tables") or []
+    if not tables or tables[0].get("date") != iso_to_roc_date(target_date_iso):
+        return None
+    by_name = {row[0].strip().replace("　", ""): row for row in tables[0].get("data") or []}
+    if "三大法人合計*" not in by_name:
+        return None
+
+    def cat(name):
+        row = by_name.get(name)
+        if not row:
+            return {"buy": 0.0, "sell": 0.0, "net": 0.0}
+        return {"buy": _num(row[1]), "sell": _num(row[2]), "net": _num(row[3])}
+
+    return {
+        "foreign": cat("外資及陸資合計"),
+        "trust": cat("投信"),
+        "dealer": cat("自營商合計"),
+        "total": cat("三大法人合計*"),
+    }
+
+
 # ---------- TPEx 上櫃（歷史資料，僅供 backfill 使用）----------
 #
 # TPEx 新版 OpenAPI（tpex_index / tpex_3insti_summary / tpex_mainboard_margin_balance）
 # 不接受日期參數，只能拿到近期滾動資料，回補歷史要改走 legacy 網頁端點（民國年日期格式）。
 #
-# 三大法人（3itrade_hedge_result.php）目前只找到「逐檔個股、7 組買賣超股數」的版本，
-# 但 7 組欄位沒有標名稱、順序未經官方文件證實，貿然假設順序去加總風險太高，所以「不」
-# 實作 TPEx 歷史三大法人回補——這段期間的 TPEx 三大法人資料留白，只能從程式開始每日
-# 排程執行之後才有（用 fetch_tpex_institutional_latest 那組乾淨的彙總端點）。
+# 三大法人：逐檔那支（3itrade_hedge_result.php）欄位沒標名稱，不用；彙總表
+# （3itrdsum_result.php）見上方 fetch_tpex_institutional_by_date。
 #
 # 融資融券（margin_bal_result.php）逐檔個股欄位都有清楚命名，張數可以安全加總；金額則另外
 # 用同一天的收盤價（stk_wn1430_result.php）換算成市值估算（沒有官方金額可用時的次選）。
