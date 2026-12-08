@@ -86,9 +86,14 @@ def _load_json(path, default):
 
 
 def _dump_json(path, obj):
+    """寫檔；內容跟既有檔案一模一樣就不動，回傳是否真的有變動。"""
+    text = json.dumps(obj, ensure_ascii=False, indent=2)
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=2)
+        f.write(text)
+    return True
 
 
 def _append_series(path, date, values):
@@ -96,18 +101,18 @@ def _append_series(path, date, values):
     series = [row for row in series if row.get("date") != date]
     series.append({"date": date, **values})
     series.sort(key=lambda r: r["date"])
-    _dump_json(path, series)
+    return _dump_json(path, series)
 
 
 def save_snapshot(snapshot):
     """寫入 data/daily/{date}.json、附加進 data/series/*.json、更新 data/manifest.json。"""
     date = snapshot["date"]
 
-    _dump_json(DATA_DIR / "daily" / f"{date}.json", snapshot)
+    changed = _dump_json(DATA_DIR / "daily" / f"{date}.json", snapshot)
 
     twse_idx = snapshot["twse"]["index"] or {}
     tpex_idx = snapshot["tpex"]["index"] or {}
-    _append_series(
+    changed |= _append_series(
         DATA_DIR / "series" / "index.json",
         date,
         {
@@ -123,12 +128,12 @@ def save_snapshot(snapshot):
             "tpexLow": tpex_idx.get("low"),
         },
     )
-    _append_series(
+    changed |= _append_series(
         DATA_DIR / "series" / "institutional.json",
         date,
         {"twse": snapshot["twse"]["institutional"], "tpex": snapshot["tpex"]["institutional"]},
     )
-    _append_series(
+    changed |= _append_series(
         DATA_DIR / "series" / "margin.json",
         date,
         {"twse": snapshot["twse"]["margin"], "tpex": snapshot["tpex"]["margin"]},
@@ -138,8 +143,13 @@ def save_snapshot(snapshot):
     if date not in manifest["dates"]:
         manifest["dates"].append(date)
         manifest["dates"].sort()
-    manifest["lastUpdated"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    _dump_json(DATA_DIR / "manifest.json", manifest)
+        changed = True
+    # 資料完全沒變（例如每次排程順帶重抓前一個交易日）就不更新時間戳，免得每次排程都產生
+    # 一筆只改 lastUpdated 的 commit；網頁上「最後更新」因此代表資料最後一次真的有變動。
+    if changed:
+        manifest["lastUpdated"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        _dump_json(DATA_DIR / "manifest.json", manifest)
+    return changed
 
 
 def fetch_twse_legacy(url, params, max_retries=3, retry_wait=120):

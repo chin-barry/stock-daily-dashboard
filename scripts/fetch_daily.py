@@ -79,8 +79,10 @@ def process(date_ymd):
     if snapshot is None:
         print(f"{date_ymd}：TWSE 尚無資料（非交易日或尚未公布），略過。")
         return False
-    common.save_snapshot(merge_with_existing(snapshot))
-    print(f"已寫入 {snapshot['date']} 的資料。")
+    if common.save_snapshot(merge_with_existing(snapshot)):
+        print(f"已寫入 {snapshot['date']} 的資料。")
+    else:
+        print(f"{snapshot['date']} 資料跟既有檔案相同，沒有變動。")
     return True
 
 
