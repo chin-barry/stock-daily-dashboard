@@ -77,7 +77,7 @@
 │   └── fetch-daily.yml        # 排程：平日 18:00 台北時間跑，另開 workflow_dispatch 手動觸發（可帶 date 參數補特定一天）
 ├── scripts/
 │   ├── common.py                       # 共用：呼叫 API、正規化 schema、寫入 data/ 的邏輯
-│   ├── fetch_daily.py                  # 抓「今天」資料，寫入 daily + 附加進 series
+│   ├── fetch_daily.py                  # 抓今天（台北時間）＋前一個交易日，寫入 daily + 附加進 series
 │   ├── backfill.py                     # 一次性：迴圈 2026-01-01 至今的交易日，補齊 data/
 │   ├── apply_official_tpex_margin.py   # 一次性：把最近 10 個交易日的 TPEx 融資估算值換成 dayChart.json 官方值
 │   ├── import_tpex_report_csv.py       # 一次性：用 Report.csv 補齊 TPEx 歷史融資融券與三大法人（見下方說明）
@@ -99,7 +99,7 @@
 ## 排程邏輯
 
 - Cron：兩個時段，平日各跑一次，UTC 08:30／13:30 = 台北時間 **16:30**／**21:30**。每次都是全量抓取（`fetch_daily.py` 對同一天重跑是安全的），16:30 這次主要是讓三大法人買賣超（通常較早公布）進 repo；21:30 這次主要是補上融資融券（實測約 21:10 前後才公布，比三大法人晚很多）。哪個時段實際抓到哪些欄位取決於當天官方公布時間，不是寫死的，兩個時段互補、有缺就等下一次補上。
-- 另外開 `workflow_dispatch`，可帶一個 `date`（YYYY-MM-DD）輸入手動重跑或補資料；不帶就抓今天。`fetch_daily.py` 對同一天重跑是安全的，會直接覆蓋舊檔案。
+- 另外開 `workflow_dispatch`，可帶一個 `date`（YYYY-MM-DD）輸入手動重跑或補資料；不帶就跟排程一樣抓今天（台北時間）＋前一個交易日。`fetch_daily.py` 對同一天重跑是安全的，會與舊檔合併（抓不到的欄位保留舊值）。
 - 若當天不是交易日（TWSE 回傳空值），腳本直接結束，不寫檔、不 commit，維持 repo 乾淨、可重複執行（idempotent）。
 - 抓完資料後：`git add data/ && git commit && git push`，用 workflow 內建的 `GITHUB_TOKEN`（需開 `permissions: contents: write`）。
 
@@ -158,6 +158,7 @@
 15. **`fetch_tpex_openapi()` 加上 5xx 重試機制**：實測排程遇到 TPEx 新版 OpenAPI（`tpex_index`）回傳 HTTP 520（暫時性伺服器錯誤），原本的 `fetch_tpex_openapi()` 沒有重試、直接 `raise_for_status()` 丟例外，導致整支 `fetch_daily.py` crash——因為 `save_snapshot()` 要整包 snapshot 物件建完才會寫檔，這次 crash 連同一次呼叫裡已經抓成功的 TWSE 資料也一併沒存到。比照 `fetch_twse_legacy()` 既有的重試模式，改成遇到 5xx 才 sleep 後重試（最多 3 次）；4xx（例如標頭有誤的 403）視為永久性問題，不重試、直接讓例外往上丟。
 16. **`fetch_daily.py` 加上 top-level 重試，8/18 融資融券因排程 crash 缺漏一次**：用 GitHub Actions API 查排程紀錄，發現 8/18、8/12、8/10 都在 `Fetch today's data` 這個 step 直接 crash（8/18 是 21:30 那個時段），導致當次完全沒有 commit，`twse.margin`／`tpex.margin` 停在前一次執行留下的 `null`。根因跟 item 15 是同一類問題，但那次只補了 `fetch_tpex_openapi()` 的 5xx 重試，沒有涵蓋 `fetch_twse_legacy()`（遇 5xx 直接 `raise_for_status()` 不重試）跟連線層級例外（timeout／connection reset，兩支函式都沒接住），也沒有更上層的保護——只要 `build_snapshot()` 裡任何一支 API 呼叫丟出未捕捉的例外，`fetch_daily.py` 的 `main()` 就會直接 crash。曾考慮改成「每個欄位個別包 try/except、失敗就存 `null`」，但使用者指出這樣治標不治本：crash 後的 `null` 跟「尚未公布」的 `null` 在畫面上長得一樣，並不會少一次要人工發現問題的情況。最後採用的方向是加強重試、提高同一次執行內自行恢復的機率：`fetch_twse_legacy()` 比照 `fetch_tpex_openapi()` 補上 5xx／連線例外重試；`fetch_daily.py` 的 `main()` 另外加一層 top-level 重試（最多 3 次、間隔 60 秒包住 `build_snapshot()`），重試用盡後仍讓例外照舊往上丟，維持「job 失敗 → GitHub 寄信通知 repo owner」這個既有的失敗可見性，不吞掉任何錯誤訊號。8/18 的 margin 用一支只重新抓 margin 欄位（不動 `index`／`institutional`）的暫時性腳本手動補回——原本直接整包重跑 `--date 2026-08-18` 一度誤把 `tpex.index`／`tpex.institutional` 也覆蓋成 `null`，因為 TPEx 的「近期滾動資料」端點（`tpex_index`、`tpex_3insti_summary`）只認「最新一筆」，晚一天重跑就抓不到當天的資料了，發現後已 `git checkout` 復原、改用只補 margin 欄位的方式重新處理。
 17. **補齊 8/12、8/13 融資融券，並發現一次「非 crash」的排程失敗（git push 衝突）**：item 16 查 GitHub Actions 紀錄時發現的另外兩天（8/12、8/13）也是同一批 `Fetch today's data` crash 的受害者，比照 8/18 的做法（只重新抓 margin、不動 `index`／`institutional` 的暫時性腳本）補回，兩天當時都還在 `dayChart.json` 約 10 個交易日的回溯窗口內，補到的都是 `source: "tpex_official"` 的正式數字。緊接著同一天（8/19）16:30 那個時段的排程又收到失敗通知，一查發現這次跟 item 15、16 的「fetch 階段 crash」完全不是同一種問題：`Fetch today's data` 這個 step 只花 5 秒就成功、根本沒觸發到剛加的重試機制，失敗的是後面「Commit and push」那步——排程延遲到 09:01 UTC 才真正開始跑，checkout 到的版本剛好是本機推 8/18 補資料那筆 commit，結果它 checkout 完的幾秒內本機又推了下一筆（docs）commit 上去，排程準備 push 自己抓到的 8/19 資料時 remote 已經往前移動、被判定 non-fast-forward 而失敗，8/19 當天的資料因此完全沒進 repo。確認純粹是「本機手動補資料的 push」跟「排程自己的 push」在同一分鐘內撞在一起的巧合，不是程式碼問題；決定先不對 workflow 的 commit/push 步驟加重試或 rebase 邏輯，之後 21:30 那個時段的排程果然順利把 8/19 的資料補上、驗證了這個判斷。
+18. **排程延遲惡化導致漏資料：上櫃指數／三大法人加日期備援、「今天」改台北時間、每次順帶重抓前一交易日**（2026-12-09）：用 Actions API 比對 cron 與實際觸發時間，延遲從 10 月的 0–6 小時惡化到 12 月的 8–21 小時，部分時段整次沒觸發。造成三種漏法：(1) `dt.date.today()` 在 runner 上是 UTC，延遲跨過 UTC 午夜就抓成隔天，12-01 整天漏抓；(2) 21:30 那次沒觸發，12-02 融資沒抓到；(3) TPEx `tpex_index`／`tpex_3insti_summary` 只給最新一筆，補跑過去日期時上櫃指數與三大法人必定是 `null`（item 16 也踩過）。修法：新增 `fetch_tpex_index_by_date`（指數月查詢）與 `fetch_tpex_institutional_by_date`（三大法人買賣金額彙總表 `3itrdsum_result.php`，與 item 7 提到欄位沒名稱的逐檔版不同），作為 latest 端點日期對不上時的備援，以 12-03 交叉比對與 OpenAPI 存下的數值完全一致；`fetch_daily.py` 不帶 `--date` 時改用台北時間，並往回找前一個交易日（最多 5 個平日）一起重抓，與既有檔案合併（新值為 `null` 時保留舊值，已用模擬 margin 端點回 `null` 驗證檔案不變）；某天失敗不影響另一天寫檔，最後仍以非零結束維持 item 16 的失敗可見性，workflow commit 步驟改 `if: always()`。cron 時間本身未調整。
 
 ## 全球指數比較（2026-11 整合進來）
 
