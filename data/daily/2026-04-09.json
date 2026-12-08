@@ -49,24 +49,24 @@
     },
     "institutional": {
       "foreign": {
-        "buy": null,
-        "sell": null,
-        "net": 774600000.0
+        "buy": 72687643669.0,
+        "sell": 71913025144.0,
+        "net": 774618525.0
       },
       "trust": {
-        "buy": null,
-        "sell": null,
-        "net": 2088000000.0
+        "buy": 5115721627.0,
+        "sell": 3027628936.0,
+        "net": 2088092691.0
       },
       "dealer": {
-        "buy": null,
-        "sell": null,
-        "net": -175400000.0
+        "buy": 6345604179.0,
+        "sell": 6520961226.0,
+        "net": -175357047.0
       },
       "total": {
-        "buy": null,
-        "sell": null,
-        "net": 2687000000.0
+        "buy": 84148969475.0,
+        "sell": 81461615306.0,
+        "net": 2687354169.0
       }
     },
     "margin": {
