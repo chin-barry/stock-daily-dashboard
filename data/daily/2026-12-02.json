@@ -30,38 +30,26 @@
         "net": -1047593308.0
       }
     },
-    "margin": null
+    "margin": {
+      "marginBalance": 434179602000.0,
+      "marginBalancePrev": 434052438000.0,
+      "marginUnit": "元",
+      "shortBalance": 202320.0,
+      "shortBalancePrev": 190624.0,
+      "shortUnit": "張"
+    }
   },
   "tpex": {
-    "index": {
-      "close": 310.92,
-      "change": -6.54,
-      "changePercent": -2.06010206010206,
-      "high": 329.05,
-      "low": 307.84
-    },
-    "institutional": {
-      "foreign": {
-        "buy": 78140711940.0,
-        "sell": 80900714312.0,
-        "net": -2760002372.0
-      },
-      "trust": {
-        "buy": 8570095725.0,
-        "sell": 2250467123.0,
-        "net": 6319628602.0
-      },
-      "dealer": {
-        "buy": 3615001611.0,
-        "sell": 5611442243.0,
-        "net": -1996440632.0
-      },
-      "total": {
-        "buy": 90325809276.0,
-        "sell": 88762623678.0,
-        "net": 1563185598.0
-      }
-    },
-    "margin": null
+    "index": null,
+    "institutional": null,
+    "margin": {
+      "marginBalance": 131246000000.0,
+      "marginBalancePrev": 131012000000.0,
+      "marginUnit": "元",
+      "source": "tpex_official",
+      "shortBalance": 27290.0,
+      "shortBalancePrev": 30700.0,
+      "shortUnit": "張"
+    }
   }
 }
