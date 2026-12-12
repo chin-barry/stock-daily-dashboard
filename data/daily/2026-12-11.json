@@ -30,7 +30,14 @@
         "net": -70753650336.0
       }
     },
-    "margin": null
+    "margin": {
+      "marginBalance": 423824097000.0,
+      "marginBalancePrev": 433403430000.0,
+      "marginUnit": "元",
+      "shortBalance": 203135.0,
+      "shortBalancePrev": 198538.0,
+      "shortUnit": "張"
+    }
   },
   "tpex": {
     "index": {
@@ -62,6 +69,14 @@
         "net": -976751486.0
       }
     },
-    "margin": null
+    "margin": {
+      "marginBalance": 131658000000.0,
+      "marginBalancePrev": 134278000000.0,
+      "marginUnit": "元",
+      "source": "tpex_official",
+      "shortBalance": 24500.0,
+      "shortBalancePrev": 26190.0,
+      "shortUnit": "張"
+    }
   }
 }
