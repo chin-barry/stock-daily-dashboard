@@ -2962,5 +2962,18 @@
     "tpexChangePercent": -6.307409675443969,
     "tpexHigh": 306.38,
     "tpexLow": 289.47
+  },
+  {
+    "date": "2026-12-14",
+    "twseClose": 37028.17,
+    "twseChange": 213.78,
+    "twseChangePercent": 0.58,
+    "twseHigh": 37811.58,
+    "twseLow": 36908.37,
+    "tpexClose": 286.98,
+    "tpexChange": -3.72,
+    "tpexChangePercent": -1.2796697626418987,
+    "tpexHigh": 294.94,
+    "tpexLow": 286.63
   }
 ]
