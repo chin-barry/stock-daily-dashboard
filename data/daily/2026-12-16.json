@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-16",
+  "twse": {
+    "index": {
+      "close": 36866.52,
+      "change": 764.46,
+      "changePercent": 2.12,
+      "high": 36947.41,
+      "low": 34847.88
+    },
+    "institutional": null,
+    "margin": null
+  },
+  "tpex": {
+    "index": {
+      "close": 290.92,
+      "change": 10.15,
+      "changePercent": 3.615058588880578,
+      "high": 290.92,
+      "low": 265.21
+    },
+    "institutional": null,
+    "margin": null
+  }
+}
