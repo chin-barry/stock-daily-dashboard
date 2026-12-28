@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-28",
+  "twse": {
+    "index": {
+      "close": 37870.34,
+      "change": -169.68,
+      "changePercent": -0.45,
+      "high": 38220.84,
+      "low": 37208.29
+    },
+    "institutional": {
+      "foreign": {
+        "buy": 211731384630.0,
+        "sell": 210025233442.0,
+        "net": 1706151188.0
+      },
+      "trust": {
+        "buy": 36280516600.0,
+        "sell": 33936378746.0,
+        "net": 2344137854.0
+      },
+      "dealer": {
+        "buy": 5477773501.0,
+        "sell": 6105355160.0,
+        "net": -627581659.0
+      },
+      "total": {
+        "buy": 253489674731.0,
+        "sell": 250066967348.0,
+        "net": 3422707383.0
+      }
+    },
+    "margin": {
+      "marginBalance": 417733738000.0,
+      "marginBalancePrev": 420395390000.0,
+      "marginUnit": "元",
+      "shortBalance": 218324.0,
+      "shortBalancePrev": 240891.0,
+      "shortUnit": "張"
+    }
+  },
+  "tpex": {
+    "index": {
+      "close": 288.87,
+      "change": -1.35,
+      "changePercent": -0.4651643580731859,
+      "high": 291.97,
+      "low": 280.22
+    },
+    "institutional": {
+      "foreign": {
+        "buy": 43857937678.0,
+        "sell": 41994065896.0,
+        "net": 1863871782.0
+      },
+      "trust": {
+        "buy": 8987690202.0,
+        "sell": 4580715911.0,
+        "net": 4406974291.0
+      },
+      "dealer": {
+        "buy": 2455138797.0,
+        "sell": 2776795170.0,
+        "net": -321656373.0
+      },
+      "total": {
+        "buy": 55300766677.0,
+        "sell": 49351576977.0,
+        "net": 5949189700.0
+      }
+    },
+    "margin": {
+      "marginBalance": 131270000000.0,
+      "marginBalancePrev": 131912000000.0,
+      "marginUnit": "元",
+      "source": "tpex_official",
+      "shortBalance": 26640.0,
+      "shortBalancePrev": 28010.0,
+      "shortUnit": "張"
+    }
+  }
+}
